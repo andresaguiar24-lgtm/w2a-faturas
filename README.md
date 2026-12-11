@@ -2,3 +2,6 @@
 Ficheiros estáticos, sem build. Publicar a pasta tal como está em qualquer alojamento HTTPS gratuito
 (GitHub Pages, Cloudflare Pages ou Netlify). O PIN nunca está no código: cada telemóvel pede-o uma vez.
 Backend: Supabase Edge Function `upload-fatura` (CORS aberto, autenticação por PIN).
+
+v2: recorte automático do papel (editável) e verificação de legibilidade (nitidez, luz, contraste, resolução),
+tudo no telemóvel. PDF seguem sem recorte. Service worker: cache `w2a-faturas-v2`.

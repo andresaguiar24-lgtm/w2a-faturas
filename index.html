@@ -27,13 +27,17 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Aria
 button,input,select,textarea{font:inherit;color:inherit}
 
 /* Barra superior */
-.top{position:sticky;top:0;z-index:10;background:var(--blue);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{position:sticky;top:0;z-index:10;background:var(--blue);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand img{width:34px;height:34px;border-radius:8px;flex:none}
 .brand b{font-size:17px;letter-spacing:.2px;white-space:nowrap}
 .brand small{display:block;font-size:12px;opacity:.75;margin-top:-2px}
 .linkbtn{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:34px}
 .linkbtn:active{background:rgba(255,255,255,.15)}
+.who{order:3;flex:1 0 100%;display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.2;color:#fff}
+.who span{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who[hidden]{display:none}
+.in[readonly]{background:#f1f5f8;color:#3b4b5a}
 
 main{max-width:560px;margin:0 auto;padding:16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 
@@ -229,7 +233,8 @@ textarea.in{min-height:84px;resize:vertical}
     <img src="icon-192.png" alt="" width="34" height="34">
     <div><b>W2A Faturas</b><small>Way2Azores</small></div>
   </div>
-  <button type="button" class="linkbtn" id="changePin" hidden>Mudar PIN</button>
+  <button type="button" class="linkbtn" id="changePin" hidden>Terminar sessão</button>
+  <div class="who" id="who" hidden><span id="whoTxt"></span></div>
 </header>
 <div class="offline" id="offline" hidden>Sem ligação à internet. O envio só funciona com rede.</div>
 
@@ -418,14 +423,15 @@ textarea.in{min-height:84px;resize:vertical}
   'use strict';
   var API = 'https://ndqpnqwxthgmdnglbskq.supabase.co/functions/v1/upload-fatura';
   var MAX = 15 * 1024 * 1024;
-  var LS = { pin: 'w2a_pin', ilha: 'w2a_ilha', colab: 'w2a_colab' };
+  var LS = { pin: 'w2a_pin', ilha: 'w2a_ilha', colab: 'w2a_colab', uid: 'w2a_uid' };
+  var ISLANDS = ['São Miguel', 'Madeira', 'Terceira'];
   var $ = function (id) { return document.getElementById(id); };
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-  var state = { file: null, ilha: '', busy: false, previewUrl: null, listLoaded: false };
+  var state = { file: null, ilha: '', busy: false, previewUrl: null, listLoaded: false, user: null };
 
   /* ---------- utilitários ---------- */
   function todayAzores() {
@@ -464,6 +470,7 @@ textarea.in{min-height:84px;resize:vertical}
   /* ---------- PIN ---------- */
   function showGate(msg) {
     $('app').hidden = true; $('changePin').hidden = true; $('gate').hidden = false;
+    clearUser();
     $('pin').value = '';
     if (msg) show($('pinErr'), msg); else hide($('pinErr'));
     setTimeout(function () { try { $('pin').focus(); } catch (e) {} }, 50);
@@ -471,11 +478,34 @@ textarea.in{min-height:84px;resize:vertical}
   function showApp() {
     $('gate').hidden = true; $('app').hidden = false; $('changePin').hidden = false;
   }
-  function api(method, pin) {
-    return fetch(API, { method: method, headers: { 'x-app-pin': pin }, cache: 'no-store' });
+  function api(method, pin, qs) {
+    return fetch(API + (qs || ''), { method: method, headers: { 'x-app-pin': pin }, cache: 'no-store' });
+  }
+  /* Colaborador autenticado (conta individual): pílula no cabeçalho, nome e ilha por defeito */
+  function validUser(u) { return !!(u && typeof u === 'object' && u.id && u.nome); }
+  function applyUser(u) {
+    if (!validUser(u)) return;
+    var prevUid = lsGet(LS.uid), isAdmin = u.role === 'admin';
+    state.user = u;
+    $('whoTxt').textContent = u.nome + (u.estacao ? ' · ' + u.estacao : '');
+    $('who').hidden = false;
+    var c = $('colab');
+    if (isAdmin) {
+      c.readOnly = false;
+      if (prevUid !== u.id || !c.value.trim()) c.value = u.nome;
+    } else {
+      c.readOnly = true; c.value = u.nome; c.classList.remove('bad');
+    }
+    if (ISLANDS.indexOf(u.estacao) > -1) { if (prevUid !== u.id || !state.ilha) setIlha(u.estacao); }
+    else if (prevUid && prevUid !== u.id) setIlha('');
+    lsSet(LS.uid, u.id);
+  }
+  function clearUser() {
+    state.user = null; $('who').hidden = true; $('whoTxt').textContent = '';
+    var c = $('colab'); if (c.readOnly) { c.readOnly = false; c.value = ''; }
   }
   function verifyPin(pin) {
-    return api('GET', pin).then(function (r) {
+    return api('GET', pin, '?whoami=1').then(function (r) {
       if (r.status === 401 || r.status === 403) return { ok: false, bad: true };
       return r.json().then(function (j) { return { ok: !!(j && j.ok), data: j }; }).catch(function () { return { ok: false }; });
     });
@@ -486,7 +516,7 @@ textarea.in{min-height:84px;resize:vertical}
     if (!pin) { show($('pinErr'), 'Introduz o PIN.'); return; }
     var btn = $('pinBtn'); btn.disabled = true; btn.textContent = 'A verificar...';
     verifyPin(pin).then(function (r) {
-      if (r.ok) { lsSet(LS.pin, pin); showApp(); state.listLoaded = false; calReset(); }
+      if (r.ok) { lsSet(LS.pin, pin); showApp(); if (r.data) applyUser(r.data.user); state.listLoaded = false; calReset(); }
       else if (r.bad) show($('pinErr'), 'PIN incorreto. Tenta novamente.');
       else show($('pinErr'), 'Não foi possível validar o PIN. Verifica a ligação e tenta de novo.');
     }).catch(function () {
@@ -494,7 +524,7 @@ textarea.in{min-height:84px;resize:vertical}
     }).then(function () { btn.disabled = false; btn.textContent = 'Entrar'; });
   });
   $('changePin').addEventListener('click', function () {
-    lsDel(LS.pin); state.listLoaded = false; calReset(); showGate();
+    lsDel(LS.pin); lsDel(LS.colab); state.listLoaded = false; calReset(); showGate();
   });
 
   /* ---------- separadores ---------- */
@@ -1005,7 +1035,7 @@ textarea.in{min-height:84px;resize:vertical}
     }).then(function (j) {
       if (j === null) return;
       if (!j || !j.ok) throw new Error('bad');
-      state.listLoaded = true; renderList(j.items || []);
+      state.listLoaded = true; applyUser(j.user); renderList(j.items || []);
     }).catch(function () {
       $('list').innerHTML = '<div class="err">Não foi possível carregar os envios. Verifica a ligação e toca em Atualizar.</div>';
     }).then(function () { btn.disabled = false; });
@@ -1221,7 +1251,7 @@ textarea.in{min-height:84px;resize:vertical}
   if (!saved) { showGate(); }
   else {
     showApp(); // abre já; valida em segundo plano
-    verifyPin(saved).then(function (r) { if (r.bad) { lsDel(LS.pin); showGate('O PIN deixou de ser válido. Introduz o PIN novamente.'); } }).catch(function () {});
+    verifyPin(saved).then(function (r) { if (r.ok && r.data) applyUser(r.data.user); if (r.bad) { lsDel(LS.pin); showGate('O PIN deixou de ser válido. Introduz o PIN novamente.'); } }).catch(function () {});
   }
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {

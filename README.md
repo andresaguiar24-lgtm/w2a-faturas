@@ -4,4 +4,7 @@ Ficheiros estáticos, sem build. Publicar a pasta tal como está em qualquer alo
 Backend: Supabase Edge Function `upload-fatura` (CORS aberto, autenticação por PIN).
 
 v2: recorte automático do papel (editável) e verificação de legibilidade (nitidez, luz, contraste, resolução),
-tudo no telemóvel. PDF seguem sem recorte. Service worker: cache `w2a-faturas-v2`.
+tudo no telemóvel. PDF seguem sem recorte.
+
+v3: fornecedor, valor (> 0), categoria e notas passam a ser obrigatórios (na app e no backend), além de ficheiro, ilha, colaborador e data.
+Service worker: cache `w2a-faturas-v3`.

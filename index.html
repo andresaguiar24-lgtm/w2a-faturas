@@ -273,18 +273,18 @@ textarea.in{min-height:84px;resize:vertical}
           <input class="in" id="data" type="date" required>
         </div>
         <div class="field">
-          <label class="lbl" for="forn">Fornecedor <em>(opcional)</em></label>
-          <input class="in" id="forn" type="text" autocapitalize="words" maxlength="120" placeholder="Ex.: Galp, Oficina Silva">
+          <label class="lbl" for="forn">Fornecedor</label>
+          <input class="in" id="forn" type="text" autocapitalize="words" maxlength="120" placeholder="Ex.: Galp, Oficina Silva" required>
         </div>
         <div class="row2 field">
           <div>
-            <label class="lbl" for="valor">Valor (€) <em>(opcional)</em></label>
-            <input class="in" id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00">
+            <label class="lbl" for="valor">Valor (€)</label>
+            <input class="in" id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
           </div>
           <div>
-            <label class="lbl" for="cat">Categoria <em>(opcional)</em></label>
-            <select class="in" id="cat">
-              <option value="">Sem categoria</option>
+            <label class="lbl" for="cat">Categoria</label>
+            <select class="in" id="cat" required>
+              <option value="">Escolhe a categoria</option>
               <option>Combustível</option>
               <option>Oficina e Peças</option>
               <option>Limpeza e Lavagem</option>
@@ -296,8 +296,8 @@ textarea.in{min-height:84px;resize:vertical}
           </div>
         </div>
         <div class="field">
-          <label class="lbl" for="notas">Notas <em>(opcional)</em></label>
-          <textarea class="in" id="notas" maxlength="500" placeholder="Ex.: matrícula, serviço, motivo"></textarea>
+          <label class="lbl" for="notas">Notas</label>
+          <textarea class="in" id="notas" maxlength="500" placeholder="Ex.: matrícula, serviço, motivo" required></textarea>
         </div>
       </div>
 
@@ -797,7 +797,7 @@ textarea.in{min-height:84px;resize:vertical}
     e.preventDefault();
     if (state.busy) return;
     hide($('formErr'));
-    $('colab').classList.remove('bad'); $('data').classList.remove('bad'); $('valor').classList.remove('bad');
+    ['colab','data','forn','valor','cat','notas'].forEach(function (id) { $(id).classList.remove('bad'); });
 
     if (!state.file) { show($('fileErr'), 'Tira uma foto ou escolhe um ficheiro da galeria.'); $('fileErr').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (state.file.size > MAX) { show($('fileErr'), 'O ficheiro excede os 15 MB.'); return; }
@@ -807,8 +807,14 @@ textarea.in{min-height:84px;resize:vertical}
     if (!colab) { $('colab').classList.add('bad'); $('colab').focus(); return formError('Indica o nome do colaborador.'); }
     var data = $('data').value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) { $('data').classList.add('bad'); return formError('Indica a data da fatura.'); }
+    var forn = $('forn').value.trim();
+    if (!forn) { $('forn').classList.add('bad'); $('forn').focus(); return formError('Indica o fornecedor.'); }
     var pv = parseValor($('valor').value);
-    if (pv.error) { $('valor').classList.add('bad'); $('valor').focus(); return formError('Valor inválido. Usa por exemplo 45,90.'); }
+    if (pv.empty || pv.error || !(Number(pv.value) > 0)) { $('valor').classList.add('bad'); $('valor').focus(); return formError('Indica um valor válido superior a 0.'); }
+    var cat = $('cat').value;
+    if (!cat) { $('cat').classList.add('bad'); $('cat').focus(); return formError('Escolhe a categoria da fatura.'); }
+    var notas = $('notas').value.trim();
+    if (!notas) { $('notas').classList.add('bad'); $('notas').focus(); return formError('Preenche as notas (ex.: matrícula, serviço ou motivo).'); }
     var pin = lsGet(LS.pin);
     if (!pin) { return showGate('Introduz o PIN para continuar.'); }
     if (cs.q && cs.q.level !== 'ok' && !cs.confirm) {
@@ -822,10 +828,10 @@ textarea.in{min-height:84px;resize:vertical}
     fd.append('ilha', state.ilha);
     fd.append('colaborador', colab);
     fd.append('data_fatura', data);
-    if ($('cat').value) fd.append('categoria', $('cat').value);
-    if ($('forn').value.trim()) fd.append('fornecedor', $('forn').value.trim());
-    if (!pv.empty) fd.append('valor', pv.value);
-    if ($('notas').value.trim()) fd.append('notas', $('notas').value.trim());
+    fd.append('categoria', cat);
+    fd.append('fornecedor', forn);
+    fd.append('valor', pv.value);
+    fd.append('notas', notas);
 
     setBusy(true);
     var xhr = new XMLHttpRequest();
@@ -912,7 +918,7 @@ textarea.in{min-height:84px;resize:vertical}
   function netUi() { $('offline').hidden = navigator.onLine !== false; }
   window.addEventListener('online', netUi); window.addEventListener('offline', netUi); netUi();
 
-  ['colab','data','valor'].forEach(function (id) { $(id).addEventListener('input', function () { this.classList.remove('bad'); }); });
+  ['colab','data','forn','valor','cat','notas'].forEach(function (id) { $(id).addEventListener('input', function () { this.classList.remove('bad'); }); });
 
   /* ---------- arranque ---------- */
   $('data').value = todayAzores();

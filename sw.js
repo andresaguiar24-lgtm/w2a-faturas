@@ -1,5 +1,5 @@
 /* W2A Faturas - service worker. Só guarda ficheiros estáticos; nunca toca na API. */
-const CACHE_NAME = 'w2a-faturas-v2';
+const CACHE_NAME = 'w2a-faturas-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

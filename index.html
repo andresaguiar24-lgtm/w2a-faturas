@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W2A Faturas</title>
+<meta name="description" content="Envio de faturas da Way2Azores diretamente para o Google Drive.">
+<meta name="theme-color" content="#0b3d5c">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="W2A Faturas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --blue:#0b3d5c; --blue2:#12557e; --bg:#f4f7fa; --card:#fff; --line:#d9e2ea;
+  --text:#14212b; --muted:#5d7080; --green:#157347; --greenbg:#e8f5ee; --red:#b3261e; --redbg:#fdecea;
+  --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.4;min-height:100vh;min-height:100dvh}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+
+/* Barra superior */
+.top{position:sticky;top:0;z-index:10;background:var(--blue);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:34px;height:34px;border-radius:8px;flex:none}
+.brand b{font-size:17px;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;font-size:12px;opacity:.75;margin-top:-2px}
+.linkbtn{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:34px}
+.linkbtn:active{background:rgba(255,255,255,.15)}
+
+main{max-width:560px;margin:0 auto;padding:16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+
+/* PIN */
+.gate{min-height:calc(100dvh - 60px);display:flex;align-items:center;justify-content:center;padding:16px}
+.gate-card{background:var(--card);border-radius:20px;padding:28px 22px;width:100%;max-width:400px;box-shadow:0 8px 30px rgba(11,61,92,.12);text-align:center}
+.gate-card img{width:76px;height:76px;border-radius:18px;box-shadow:0 4px 14px rgba(11,61,92,.3)}
+.gate-card h1{font-size:22px;margin:14px 0 4px;color:var(--blue)}
+.gate-card p{margin:0 0 18px;color:var(--muted);font-size:15px}
+.pin{width:100%;text-align:center;font-size:28px;letter-spacing:.4em;padding:14px 10px;border:2px solid var(--line);border-radius:var(--radius);background:#fff;outline:none}
+.pin:focus{border-color:var(--blue2)}
+.err{color:var(--red);background:var(--redbg);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px;text-align:left}
+
+/* Botões */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:var(--radius);background:var(--blue);color:#fff;font-weight:600;font-size:17px;padding:15px 16px;min-height:54px;cursor:pointer}
+.btn:active{background:var(--blue2)}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn.sec:active{background:#eaf1f6}
+.gate-card .btn{margin-top:14px}
+
+/* Separadores */
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#e4ebf1;border-radius:var(--radius);padding:4px;margin-bottom:16px}
+.tab{border:0;background:transparent;padding:12px 8px;border-radius:11px;font-weight:600;color:var(--muted);cursor:pointer;font-size:15px}
+.tab[aria-selected="true"]{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
+/* Cartões e campos */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(11,61,92,.08)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px;font-weight:700}
+label.lbl{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+label.lbl em{font-style:normal;color:var(--muted);font-weight:400}
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.in{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;outline:none;font-size:16px;min-height:50px;-webkit-appearance:none;appearance:none}
+.in:focus{border-color:var(--blue2)}
+.in.bad{border-color:var(--red)}
+select.in{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' fill='none' stroke='%235d7080' stroke-width='2'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+textarea.in{min-height:84px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* Captura */
+.cap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.capbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;border:2px dashed #8fb0c8;border-radius:var(--radius);background:#f0f6fa;color:var(--blue);font-weight:700;font-size:16px;cursor:pointer;padding:10px}
+.capbtn:active{background:#e0ecf4}
+.capbtn svg{width:30px;height:30px}
+.preview{display:flex;align-items:center;gap:12px;margin-top:12px;background:#f0f6fa;border-radius:12px;padding:10px}
+.preview .thumb{width:84px;height:84px;border-radius:10px;object-fit:cover;background:#d9e2ea;flex:none}
+.preview .pdf{width:84px;height:84px;border-radius:10px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.preview .meta{min-width:0;flex:1}
+.preview .name{font-weight:600;font-size:14px;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.badge{display:inline-block;background:#dbe8f1;color:var(--blue);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-top:4px}
+.rm{border:0;background:transparent;color:var(--red);font-weight:600;font-size:14px;padding:8px;cursor:pointer;flex:none}
+
+/* Ilhas */
+.isl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.isl button{min-height:56px;border:2px solid var(--line);background:#fff;border-radius:var(--radius);font-weight:700;font-size:16px;color:var(--text);cursor:pointer;padding:8px}
+.isl button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* Progresso */
+.bar{height:6px;background:#cfdde8;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--blue2);transition:width .2s}
+
+/* Sucesso */
+.ok{background:var(--greenbg);border:2px solid #9fd3b5;border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.ok h2{margin:0 0 4px;color:var(--green);font-size:20px}
+.ok dl{margin:12px 0 14px}
+.ok dt{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#3d6b52;font-weight:700;margin-top:10px}
+.ok dd{margin:2px 0 0;font-weight:600;word-break:break-all}
+.ok a.btn{text-decoration:none;margin-bottom:10px;background:var(--green)}
+
+/* Lista */
+.listhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}
+.listhead h2{margin:0;font-size:18px;color:var(--blue)}
+.listhead .btn{width:auto;min-height:44px;padding:8px 16px;font-size:15px}
+.item{background:#fff;border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(11,61,92,.08)}
+.item .l1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item .dt{font-weight:700}
+.item .amt{font-weight:800;color:var(--blue);white-space:nowrap}
+.item .l2{margin-top:6px;color:var(--text);font-size:15px;word-break:break-word}
+.item .l3{margin-top:4px;color:var(--muted);font-size:13px}
+.item a{display:inline-block;margin-top:8px;color:var(--blue2);font-weight:700;text-decoration:none;font-size:15px;padding:6px 0}
+.isb{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:6px;background:#dbe8f1;color:var(--blue)}
+.isb.sm{background:#dff1e7;color:#14653d}.isb.md{background:#fde9d2;color:#8a4b08}.isb.te{background:#e6e0f7;color:#44308a}.isb.pi{background:#e9ecef;color:#495057}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}
+.empty .spin{border-color:#cfdde8;border-top-color:var(--blue);width:22px;height:22px}
+@keyframes r{to{transform:rotate(360deg)}}
+.offline{background:#fff4d6;color:#7a5a00;text-align:center;font-size:13px;padding:6px 10px}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <img src="icon-192.png" alt="" width="34" height="34">
+    <div><b>W2A Faturas</b><small>Way2Azores</small></div>
+  </div>
+  <button type="button" class="linkbtn" id="changePin" hidden>Mudar PIN</button>
+</header>
+<div class="offline" id="offline" hidden>Sem ligação à internet. O envio só funciona com rede.</div>
+
+<!-- Ecrã do PIN -->
+<section class="gate" id="gate" hidden>
+  <form class="gate-card" id="pinForm" autocomplete="off" novalidate>
+    <img src="icon-192.png" alt="" width="76" height="76">
+    <h1>Envio de faturas</h1>
+    <p>Introduz o PIN da equipa para continuar.</p>
+    <label for="pin" class="lbl" style="position:absolute;left:-9999px">PIN</label>
+    <input class="pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="12" placeholder="PIN" aria-label="PIN">
+    <div class="err" id="pinErr" role="alert" hidden></div>
+    <button class="btn" id="pinBtn" type="submit">Entrar</button>
+  </form>
+</section>
+
+<!-- App -->
+<main id="app" hidden>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabSend" aria-selected="true" aria-controls="viewSend" type="button">Enviar fatura</button>
+    <button class="tab" role="tab" id="tabList" aria-selected="false" aria-controls="viewList" type="button">Últimos envios</button>
+  </div>
+
+  <!-- Enviar -->
+  <section id="viewSend" role="tabpanel">
+    <div class="ok" id="okCard" hidden aria-live="polite">
+      <h2>Fatura enviada com sucesso</h2>
+      <dl>
+        <dt>Pasta no Google Drive</dt><dd id="okPath"></dd>
+        <dt>Ficheiro</dt><dd id="okName"></dd>
+      </dl>
+      <a class="btn" id="okLink" href="#" target="_blank" rel="noopener">Abrir no Google Drive</a>
+      <button class="btn sec" id="again" type="button">Enviar outra fatura</button>
+    </div>
+
+    <form id="form" novalidate>
+      <div class="card">
+        <h2>1. Fatura</h2>
+        <div class="cap">
+          <button type="button" class="capbtn" id="btnCam">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            Tirar foto
+          </button>
+          <button type="button" class="capbtn" id="btnGal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg>
+            Galeria / PDF
+          </button>
+        </div>
+        <input type="file" id="inCam" accept="image/*" capture="environment" hidden>
+        <input type="file" id="inGal" accept="image/*,application/pdf" hidden>
+        <div class="preview" id="preview" hidden>
+          <img class="thumb" id="thumb" alt="Pré-visualização da fatura" hidden>
+          <div class="pdf" id="pdfIcon" hidden>PDF</div>
+          <div class="meta"><div class="name" id="fname"></div><span class="badge" id="fsize"></span></div>
+          <button type="button" class="rm" id="rmFile">Remover</button>
+        </div>
+        <div class="err" id="fileErr" role="alert" hidden></div>
+        <div class="hint">Máximo 15 MB. O ficheiro é enviado tal como está, sem perda de qualidade.</div>
+      </div>
+
+      <div class="card">
+        <h2>2. Ilha</h2>
+        <div class="isl" id="isl" role="group" aria-label="Ilha">
+          <button type="button" data-v="São Miguel" aria-pressed="false">São Miguel</button>
+          <button type="button" data-v="Madeira" aria-pressed="false">Madeira</button>
+          <button type="button" data-v="Terceira" aria-pressed="false">Terceira</button>
+          <button type="button" data-v="Por identificar" aria-pressed="false">Por identificar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Dados</h2>
+        <div class="field">
+          <label class="lbl" for="colab">Colaborador</label>
+          <input class="in" id="colab" type="text" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="O teu nome" required>
+        </div>
+        <div class="field">
+          <label class="lbl" for="data">Data da fatura</label>
+          <input class="in" id="data" type="date" required>
+        </div>
+        <div class="field">
+          <label class="lbl" for="forn">Fornecedor <em>(opcional)</em></label>
+          <input class="in" id="forn" type="text" autocapitalize="words" maxlength="120" placeholder="Ex.: Galp, Oficina Silva">
+        </div>
+        <div class="row2 field">
+          <div>
+            <label class="lbl" for="valor">Valor (€) <em>(opcional)</em></label>
+            <input class="in" id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00">
+          </div>
+          <div>
+            <label class="lbl" for="cat">Categoria <em>(opcional)</em></label>
+            <select class="in" id="cat">
+              <option value="">Sem categoria</option>
+              <option>Combustível</option>
+              <option>Oficina e Peças</option>
+              <option>Limpeza e Lavagem</option>
+              <option>Portagens e Estacionamento</option>
+              <option>Material e Escritório</option>
+              <option>Alojamento e Refeições</option>
+              <option>Outros</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="notas">Notas <em>(opcional)</em></label>
+          <textarea class="in" id="notas" maxlength="500" placeholder="Ex.: matrícula, serviço, motivo"></textarea>
+        </div>
+      </div>
+
+      <div class="err" id="formErr" role="alert" hidden style="margin-bottom:12px"></div>
+      <button class="btn" id="submit" type="submit">Enviar fatura</button>
+      <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+    </form>
+  </section>
+
+  <!-- Últimos envios -->
+  <section id="viewList" role="tabpanel" hidden>
+    <div class="listhead">
+      <h2>Últimos envios</h2>
+      <button class="btn sec" id="refresh" type="button">Atualizar</button>
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://ndqpnqwxthgmdnglbskq.supabase.co/functions/v1/upload-fatura';
+  var MAX = 15 * 1024 * 1024;
+  var LS = { pin: 'w2a_pin', ilha: 'w2a_ilha', colab: 'w2a_colab' };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  var state = { file: null, ilha: '', busy: false, previewUrl: null, listLoaded: false };
+
+  /* ---------- utilitários ---------- */
+  function todayAzores() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Atlantic/Azores', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) {
+      var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+  }
+  function fmtSize(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(0) + ' KB';
+    return (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+  }
+  function fmtDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : (s || '-');
+  }
+  function fmtEuro(v) {
+    if (v === null || v === undefined || v === '') return '';
+    var n = Number(v); if (!isFinite(n)) return '';
+    return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(n);
+  }
+  function parseValor(s) {
+    s = (s || '').replace(/\s|€/g, '');
+    if (!s) return { empty: true };
+    // "1.234,56" -> 1234.56 ; "12,5" -> 12.5 ; "12.50" -> 12.50
+    if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
+    if (!/^\d+(\.\d{1,2})?$/.test(s)) return { error: true };
+    return { value: s };
+  }
+  function safeUrl(u) { return /^https:\/\//i.test(u || '') ? u : '#'; }
+  function show(el, msg) { if (msg !== undefined) el.textContent = msg; el.hidden = false; }
+  function hide(el) { el.hidden = true; }
+
+  /* ---------- PIN ---------- */
+  function showGate(msg) {
+    $('app').hidden = true; $('changePin').hidden = true; $('gate').hidden = false;
+    $('pin').value = '';
+    if (msg) show($('pinErr'), msg); else hide($('pinErr'));
+    setTimeout(function () { try { $('pin').focus(); } catch (e) {} }, 50);
+  }
+  function showApp() {
+    $('gate').hidden = true; $('app').hidden = false; $('changePin').hidden = false;
+  }
+  function api(method, pin) {
+    return fetch(API, { method: method, headers: { 'x-app-pin': pin }, cache: 'no-store' });
+  }
+  function verifyPin(pin) {
+    return api('GET', pin).then(function (r) {
+      if (r.status === 401 || r.status === 403) return { ok: false, bad: true };
+      return r.json().then(function (j) { return { ok: !!(j && j.ok), data: j }; }).catch(function () { return { ok: false }; });
+    });
+  }
+  $('pinForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pin = $('pin').value.trim();
+    if (!pin) { show($('pinErr'), 'Introduz o PIN.'); return; }
+    var btn = $('pinBtn'); btn.disabled = true; btn.textContent = 'A verificar...';
+    verifyPin(pin).then(function (r) {
+      if (r.ok) { lsSet(LS.pin, pin); showApp(); state.listLoaded = false; }
+      else if (r.bad) show($('pinErr'), 'PIN incorreto. Tenta novamente.');
+      else show($('pinErr'), 'Não foi possível validar o PIN. Verifica a ligação e tenta de novo.');
+    }).catch(function () {
+      show($('pinErr'), 'Sem ligação ao servidor. Verifica a internet e tenta de novo.');
+    }).then(function () { btn.disabled = false; btn.textContent = 'Entrar'; });
+  });
+  $('changePin').addEventListener('click', function () {
+    lsDel(LS.pin); state.listLoaded = false; showGate();
+  });
+
+  /* ---------- separadores ---------- */
+  function setTab(which) {
+    var send = which === 'send';
+    $('tabSend').setAttribute('aria-selected', send); $('tabList').setAttribute('aria-selected', !send);
+    $('viewSend').hidden = !send; $('viewList').hidden = send;
+    if (!send && !state.listLoaded) loadList();
+    window.scrollTo(0, 0);
+  }
+  $('tabSend').addEventListener('click', function () { setTab('send'); });
+  $('tabList').addEventListener('click', function () { setTab('list'); });
+
+  /* ---------- ficheiro ---------- */
+  function isAllowed(f) {
+    var t = (f.type || '').toLowerCase();
+    if (t.indexOf('image/') === 0 || t === 'application/pdf') return true;
+    return /\.(jpe?g|png|heic|heif|webp|gif|bmp|tiff?|pdf)$/i.test(f.name || '');
+  }
+  function clearFile() {
+    state.file = null;
+    if (state.previewUrl) { URL.revokeObjectURL(state.previewUrl); state.previewUrl = null; }
+    $('inCam').value = ''; $('inGal').value = '';
+    hide($('preview')); hide($('fileErr'));
+    $('thumb').removeAttribute('src');
+  }
+  function setFile(f) {
+    hide($('fileErr'));
+    if (!f) return;
+    if (!isAllowed(f)) { clearFile(); show($('fileErr'), 'Formato não suportado. Usa uma foto (JPG, PNG, HEIC) ou um PDF.'); return; }
+    if (f.size > MAX) { clearFile(); show($('fileErr'), 'O ficheiro tem ' + fmtSize(f.size) + ' e o máximo é 15 MB. Tira a foto com menor resolução ou escolhe outro ficheiro.'); return; }
+    if (f.size === 0) { clearFile(); show($('fileErr'), 'O ficheiro está vazio. Escolhe outro.'); return; }
+    if (state.previewUrl) { URL.revokeObjectURL(state.previewUrl); state.previewUrl = null; }
+    state.file = f;
+    $('fname').textContent = f.name || 'fatura';
+    $('fsize').textContent = fmtSize(f.size);
+    var isPdf = (f.type || '').toLowerCase() === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+    if (isPdf) { hide($('thumb')); $('pdfIcon').hidden = false; }
+    else {
+      $('pdfIcon').hidden = true;
+      state.previewUrl = URL.createObjectURL(f);
+      $('thumb').onerror = function () { hide($('thumb')); $('pdfIcon').textContent = 'IMG'; $('pdfIcon').hidden = false; };
+      $('thumb').src = state.previewUrl; $('thumb').hidden = false;
+    }
+    if (isPdf) $('pdfIcon').textContent = 'PDF';
+    $('preview').hidden = false;
+  }
+  $('btnCam').addEventListener('click', function () { $('inCam').click(); });
+  $('btnGal').addEventListener('click', function () { $('inGal').click(); });
+  $('inCam').addEventListener('change', function () { setFile(this.files && this.files[0]); });
+  $('inGal').addEventListener('change', function () { setFile(this.files && this.files[0]); });
+  $('rmFile').addEventListener('click', clearFile);
+
+  /* ---------- ilha ---------- */
+  function setIlha(v) {
+    state.ilha = v;
+    var bs = $('isl').querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-v') === v ? 'true' : 'false');
+    if (v) lsSet(LS.ilha, v);
+  }
+  $('isl').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-v]') : null;
+    if (b) setIlha(b.getAttribute('data-v'));
+  });
+
+  /* ---------- envio ---------- */
+  function setBusy(b) {
+    state.busy = b;
+    var s = $('submit'); s.disabled = b;
+    if (b) { s.innerHTML = '<span class="spin"></span> A enviar para o Google Drive...'; $('bar').hidden = false; $('barFill').style.width = '4%'; }
+    else { s.textContent = 'Enviar fatura'; $('bar').hidden = true; }
+  }
+  function formError(msg) { show($('formErr'), msg); $('formErr').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (state.busy) return;
+    hide($('formErr'));
+    $('colab').classList.remove('bad'); $('data').classList.remove('bad'); $('valor').classList.remove('bad');
+
+    if (!state.file) { show($('fileErr'), 'Tira uma foto ou escolhe um ficheiro da galeria.'); $('fileErr').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (state.file.size > MAX) { show($('fileErr'), 'O ficheiro excede os 15 MB.'); return; }
+    if (!state.ilha) { return formError('Escolhe a ilha (ou "Por identificar").'); }
+    var colab = $('colab').value.trim();
+    if (!colab) { $('colab').classList.add('bad'); $('colab').focus(); return formError('Indica o nome do colaborador.'); }
+    var data = $('data').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) { $('data').classList.add('bad'); return formError('Indica a data da fatura.'); }
+    var pv = parseValor($('valor').value);
+    if (pv.error) { $('valor').classList.add('bad'); $('valor').focus(); return formError('Valor inválido. Usa por exemplo 45,90.'); }
+    var pin = lsGet(LS.pin);
+    if (!pin) { return showGate('Introduz o PIN para continuar.'); }
+
+    lsSet(LS.colab, colab);
+    var fd = new FormData();
+    fd.append('file', state.file, state.file.name || 'fatura');
+    fd.append('ilha', state.ilha);
+    fd.append('colaborador', colab);
+    fd.append('data_fatura', data);
+    if ($('cat').value) fd.append('categoria', $('cat').value);
+    if ($('forn').value.trim()) fd.append('fornecedor', $('forn').value.trim());
+    if (!pv.empty) fd.append('valor', pv.value);
+    if ($('notas').value.trim()) fd.append('notas', $('notas').value.trim());
+
+    setBusy(true);
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', API);
+    xhr.setRequestHeader('x-app-pin', pin);
+    xhr.timeout = 180000;
+    xhr.upload.onprogress = function (ev) {
+      if (ev.lengthComputable) $('barFill').style.width = Math.max(4, Math.round(ev.loaded / ev.total * 95)) + '%';
+    };
+    xhr.upload.onload = function () { $('barFill').style.width = '97%'; };
+    xhr.onerror = function () { setBusy(false); formError('Falha de ligação. Verifica a internet e tenta de novo. Os dados mantêm-se no ecrã.'); };
+    xhr.ontimeout = function () { setBusy(false); formError('O envio demorou demasiado. Tenta de novo com melhor rede.'); };
+    xhr.onload = function () {
+      var j = null; try { j = JSON.parse(xhr.responseText); } catch (err) {}
+      setBusy(false);
+      if (xhr.status === 401) { lsDel(LS.pin); return showGate('O PIN deixou de ser válido. Introduz o PIN novamente.'); }
+      if (xhr.status >= 200 && xhr.status < 300 && j && j.ok) { onSuccess(j); return; }
+      var msg = (j && j.error) ? String(j.error) : 'Erro ' + xhr.status;
+      formError('Não foi possível enviar: ' + msg + '. Tenta de novo.');
+    };
+    xhr.send(fd);
+  });
+
+  function onSuccess(j) {
+    state.listLoaded = false;
+    $('okPath').textContent = j.drive_folder_path || '-';
+    $('okName').textContent = j.nome_ficheiro || '';
+    $('okLink').href = safeUrl(j.drive_web_view_link);
+    $('okCard').hidden = false;
+    $('form').hidden = true;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  $('again').addEventListener('click', function () {
+    clearFile();
+    $('forn').value = ''; $('valor').value = ''; $('notas').value = ''; $('cat').value = '';
+    $('data').value = todayAzores();
+    $('okCard').hidden = true; $('form').hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---------- últimos envios ---------- */
+  var ISL_CLASS = { 'São Miguel': 'sm', 'Madeira': 'md', 'Terceira': 'te', 'Por identificar': 'pi' };
+  function renderList(items) {
+    var box = $('list'); box.textContent = '';
+    if (!items.length) { box.innerHTML = '<div class="empty">Ainda não há envios.</div>'; return; }
+    items.forEach(function (it) {
+      var d = document.createElement('div'); d.className = 'item';
+      var l1 = document.createElement('div'); l1.className = 'l1';
+      var dt = document.createElement('span'); dt.className = 'dt'; dt.textContent = fmtDate(it.data_fatura);
+      var amt = document.createElement('span'); amt.className = 'amt'; amt.textContent = fmtEuro(it.valor);
+      l1.appendChild(dt); l1.appendChild(amt);
+      var l2 = document.createElement('div'); l2.className = 'l2';
+      var b = document.createElement('span'); b.className = 'isb ' + (ISL_CLASS[it.ilha] || 'pi'); b.textContent = it.ilha || 'Por identificar';
+      l2.appendChild(b);
+      l2.appendChild(document.createTextNode(it.fornecedor ? it.fornecedor : 'Sem fornecedor'));
+      var l3 = document.createElement('div'); l3.className = 'l3';
+      l3.textContent = 'Colaborador: ' + (it.colaborador || '-') + (it.categoria ? ' · ' + it.categoria : '');
+      d.appendChild(l1); d.appendChild(l2); d.appendChild(l3);
+      if (it.drive_web_view_link) {
+        var a = document.createElement('a'); a.href = safeUrl(it.drive_web_view_link); a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'Abrir no Google Drive'; d.appendChild(a);
+      }
+      box.appendChild(d);
+    });
+  }
+  function loadList() {
+    var pin = lsGet(LS.pin); if (!pin) return showGate();
+    var btn = $('refresh'); btn.disabled = true;
+    $('list').innerHTML = '<div class="empty"><span class="spin"></span><div style="margin-top:8px">A carregar...</div></div>';
+    api('GET', pin).then(function (r) {
+      if (r.status === 401) { lsDel(LS.pin); showGate('O PIN deixou de ser válido. Introduz o PIN novamente.'); return null; }
+      return r.json();
+    }).then(function (j) {
+      if (j === null) return;
+      if (!j || !j.ok) throw new Error('bad');
+      state.listLoaded = true; renderList(j.items || []);
+    }).catch(function () {
+      $('list').innerHTML = '<div class="err">Não foi possível carregar os envios. Verifica a ligação e toca em Atualizar.</div>';
+    }).then(function () { btn.disabled = false; });
+  }
+  $('refresh').addEventListener('click', loadList);
+
+  /* ---------- offline ---------- */
+  function netUi() { $('offline').hidden = navigator.onLine !== false; }
+  window.addEventListener('online', netUi); window.addEventListener('offline', netUi); netUi();
+
+  ['colab','data','valor'].forEach(function (id) { $(id).addEventListener('input', function () { this.classList.remove('bad'); }); });
+
+  /* ---------- arranque ---------- */
+  $('data').value = todayAzores();
+  $('colab').value = lsGet(LS.colab);
+  setIlha(lsGet(LS.ilha));
+  // Ao regressar à app (outro dia), atualiza a data se ainda não foi mexida
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !state.file && !$('form').hidden) $('data').value = $('data').value || todayAzores();
+  });
+
+  var saved = lsGet(LS.pin);
+  if (!saved) { showGate(); }
+  else {
+    showApp(); // abre já; valida em segundo plano
+    verifyPin(saved).then(function (r) { if (r.bad) { lsDel(LS.pin); showGate('O PIN deixou de ser válido. Introduz o PIN novamente.'); } }).catch(function () {});
+  }
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>

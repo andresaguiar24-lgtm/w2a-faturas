@@ -56,8 +56,8 @@ main{max-width:560px;margin:0 auto;padding:16px;padding-left:max(16px,env(safe-a
 .gate-card .btn{margin-top:14px}
 
 /* Separadores */
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:#e4ebf1;border-radius:var(--radius);padding:4px;margin-bottom:16px}
-.tab{border:0;background:transparent;padding:12px 8px;border-radius:11px;font-weight:600;color:var(--muted);cursor:pointer;font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:#e4ebf1;border-radius:var(--radius);padding:4px;margin-bottom:16px}
+.tab{border:0;background:transparent;padding:12px 4px;border-radius:11px;font-weight:600;color:var(--muted);cursor:pointer;font-size:14px;min-width:0}
 .tab[aria-selected="true"]{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 
 /* Cartões e campos */
@@ -155,6 +155,70 @@ textarea.in{min-height:84px;resize:vertical}
 .q.warn{background:#fff4d6;border-color:#f0c24b;color:#6b4e00}
 .q.bad{background:var(--redbg);border-color:#e8a29d;color:#8c1d18}
 .q .btn{margin-top:12px;background:var(--blue);min-height:50px}
+/* Calendário */
+.cal-modes{display:grid;grid-template-columns:1fr 1fr;background:#e4ebf1;border-radius:12px;padding:3px;margin-bottom:12px}
+.cal-modes button{border:0;background:transparent;border-radius:10px;padding:10px 6px;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer;min-height:42px}
+.cal-modes button[aria-pressed="true"]{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.calcard{background:#fff;border-radius:var(--radius);padding:10px 6px 8px;box-shadow:0 1px 3px rgba(11,61,92,.1);margin-bottom:12px}
+.calnav{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 4px 8px}
+.calnav .arrow{flex:none;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:22px;line-height:1;color:var(--blue);cursor:pointer;font-weight:700}
+.calnav .arrow:active{background:#eaf1f6}
+.calnav .mid{display:flex;align-items:center;gap:8px;min-width:0;justify-content:center;flex:1}
+.calnav h2{margin:0;font-size:18px;color:var(--blue);white-space:nowrap}
+.calnav .today{border:1px solid #2563eb;background:#eff5ff;color:#2563eb;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;cursor:pointer;min-height:32px}
+.calsum{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 4px 10px;padding:10px 12px;background:#f0f6fa;border-radius:12px}
+.calsum .n{font-size:13px;color:var(--muted);font-weight:600}
+.calsum .n b{display:block;font-size:15px;color:#2563eb}
+.calsum .t{font-size:20px;font-weight:800;color:var(--blue);text-align:right;white-space:nowrap}
+.calsum .t small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.calsub{margin:-4px 4px 10px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.calsub .warnb{color:#8a5a00;background:#fff4d6;border-radius:999px;padding:2px 10px;font-weight:700}
+.calsub button{border:0;background:transparent;color:#2563eb;font-weight:700;font-size:13px;padding:6px 4px;cursor:pointer}
+.calhead,.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.calhead span{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:4px 0 6px;text-transform:uppercase;letter-spacing:.03em}
+.cd{position:relative;min-height:64px;border:1px solid #e6edf3;border-radius:8px;background:#fff;padding:3px 2px 3px 4px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px;overflow:hidden;min-width:0}
+.cd.blank{border-color:transparent;background:transparent;cursor:default}
+.cd .dn{font-size:12px;font-weight:700;color:var(--text)}
+.cd .c{font-size:9.5px;font-weight:700;color:#2563eb;line-height:1.15;white-space:nowrap}
+.cd .v{font-size:10px;font-weight:800;color:var(--text);line-height:1.15;white-space:nowrap;letter-spacing:-.2px}
+.cd.has{background:#fbfdff}
+.cd.today{border:2px solid #2563eb;padding:2px 1px 2px 3px}
+.cd.today .dn{color:#2563eb}
+.cd.sel{background:#e3effa;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.cd.today.sel{border-color:#2563eb;box-shadow:0 0 0 1px #2563eb inset}
+.cd:focus-visible,.chip:focus-visible{outline:2px solid #2563eb;outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 4px 10px}
+.chiplbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 4px 6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;min-height:34px}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.daydet{background:#fff;border-radius:var(--radius);padding:14px;box-shadow:0 1px 3px rgba(11,61,92,.1);margin-bottom:12px;border-top:3px solid var(--blue)}
+.daydet h3{margin:0 0 2px;font-size:16px;color:var(--blue)}
+.daydet .dsub{font-size:13px;color:var(--muted);margin-bottom:10px}
+.inv{border-top:1px solid var(--line);padding:10px 0}
+.inv:first-of-type{border-top:0}
+.inv .l1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.inv .forn{font-weight:700;word-break:break-word}
+.inv .amt{font-weight:800;color:var(--blue);white-space:nowrap}
+.inv .meta{margin-top:4px;font-size:14px;color:var(--text)}
+.inv .notas{margin-top:4px;font-size:14px;color:var(--muted);word-break:break-word}
+.inv a{display:inline-block;margin-top:6px;color:var(--blue2);font-weight:700;text-decoration:none;font-size:15px;padding:4px 0}
+.regchk{margin-top:6px;border-radius:10px;padding:7px 10px;font-size:13px;border:1px solid}
+.regchk b{display:block;font-size:13px}
+.regchk.same{background:var(--greenbg);border-color:#9fd3b5;color:#0f5132}
+.regchk.late{background:#fff4d6;border-color:#f0c24b;color:#6b4e00}
+.regchk.fut{background:var(--redbg);border-color:#e8a29d;color:#8c1d18}
+.brk{background:#fff;border-radius:var(--radius);padding:14px;box-shadow:0 1px 3px rgba(11,61,92,.1);margin-bottom:12px}
+.brk h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.brow{display:block;width:100%;text-align:left;border:0;background:transparent;padding:6px 0;cursor:pointer}
+.brow .top2{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.brow .top2 b{font-weight:700}
+.brow .top2 span{white-space:nowrap}
+.brow .top2 em{font-style:normal;color:var(--muted);font-size:12px;margin-left:4px}
+.brow .trk{height:8px;background:#e4ebf1;border-radius:99px;overflow:hidden;margin-top:4px}
+.brow .trk i{display:block;height:100%;background:#2563eb;border-radius:99px}
+.brow[aria-pressed="true"] .trk i{background:var(--blue)}
+.brow[aria-pressed="true"] .top2 b{color:var(--blue)}
+.brow.dim{opacity:.45}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}.bar i{transition:none}}
 </style>
 </head>
@@ -186,6 +250,7 @@ textarea.in{min-height:84px;resize:vertical}
 <main id="app" hidden>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tabSend" aria-selected="true" aria-controls="viewSend" type="button">Enviar fatura</button>
+    <button class="tab" role="tab" id="tabCal" aria-selected="false" aria-controls="viewCal" type="button">Calendário</button>
     <button class="tab" role="tab" id="tabList" aria-selected="false" aria-controls="viewList" type="button">Últimos envios</button>
   </div>
 
@@ -307,6 +372,37 @@ textarea.in{min-height:84px;resize:vertical}
     </form>
   </section>
 
+  <!-- Calendário -->
+  <section id="viewCal" role="tabpanel" hidden>
+    <div class="cal-modes" role="group" aria-label="Modo do calendário">
+      <button type="button" id="modeDay" aria-pressed="true">Faturas / dia</button>
+      <button type="button" id="modeCat" aria-pressed="false">Valor / categoria</button>
+    </div>
+    <div id="calFilters" hidden>
+      <div class="chiplbl">Categoria</div>
+      <div class="chips" id="chipsCat"></div>
+      <div class="chiplbl">Ilha</div>
+      <div class="chips" id="chipsIsl"></div>
+    </div>
+    <div class="calcard">
+      <div class="calnav">
+        <button type="button" class="arrow" id="calPrev" aria-label="Mês anterior">&lsaquo;</button>
+        <div class="mid"><h2 id="calTitle">Mês</h2><button type="button" class="today" id="calToday">Hoje</button></div>
+        <button type="button" class="arrow" id="calNext" aria-label="Mês seguinte">&rsaquo;</button>
+      </div>
+      <div class="calsum" id="calSum" aria-live="polite">
+        <div class="n"><b id="calCount">-</b><span id="calCountLbl">faturas</span></div>
+        <div class="t"><span id="calTotal">-</span><small id="calTotalLbl">total do mês</small></div>
+      </div>
+      <div class="calsub"><span id="calWarn"></span><button type="button" id="calRefresh">Atualizar</button></div>
+      <div id="calErr" class="err" role="alert" hidden style="margin:0 4px 10px"></div>
+      <div class="calhead" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+      <div class="calgrid" id="calGrid"></div>
+    </div>
+    <div id="dayDet" hidden></div>
+    <div class="brk" id="calBrk" hidden></div>
+  </section>
+
   <!-- Últimos envios -->
   <section id="viewList" role="tabpanel" hidden>
     <div class="listhead">
@@ -390,7 +486,7 @@ textarea.in{min-height:84px;resize:vertical}
     if (!pin) { show($('pinErr'), 'Introduz o PIN.'); return; }
     var btn = $('pinBtn'); btn.disabled = true; btn.textContent = 'A verificar...';
     verifyPin(pin).then(function (r) {
-      if (r.ok) { lsSet(LS.pin, pin); showApp(); state.listLoaded = false; }
+      if (r.ok) { lsSet(LS.pin, pin); showApp(); state.listLoaded = false; calReset(); }
       else if (r.bad) show($('pinErr'), 'PIN incorreto. Tenta novamente.');
       else show($('pinErr'), 'Não foi possível validar o PIN. Verifica a ligação e tenta de novo.');
     }).catch(function () {
@@ -398,17 +494,19 @@ textarea.in{min-height:84px;resize:vertical}
     }).then(function () { btn.disabled = false; btn.textContent = 'Entrar'; });
   });
   $('changePin').addEventListener('click', function () {
-    lsDel(LS.pin); state.listLoaded = false; showGate();
+    lsDel(LS.pin); state.listLoaded = false; calReset(); showGate();
   });
 
   /* ---------- separadores ---------- */
   function setTab(which) {
-    var send = which === 'send';
-    $('tabSend').setAttribute('aria-selected', send); $('tabList').setAttribute('aria-selected', !send);
-    $('viewSend').hidden = !send; $('viewList').hidden = send;
-    if (!send && !state.listLoaded) loadList();
+    var send = which === 'send', cal = which === 'cal', list = which === 'list';
+    $('tabSend').setAttribute('aria-selected', send); $('tabCal').setAttribute('aria-selected', cal); $('tabList').setAttribute('aria-selected', list);
+    $('viewSend').hidden = !send; $('viewCal').hidden = !cal; $('viewList').hidden = !list;
+    if (list && !state.listLoaded) loadList();
+    if (cal) calOpen();
     window.scrollTo(0, 0);
   }
+  $('tabCal').addEventListener('click', function () { setTab('cal'); });
   $('tabSend').addEventListener('click', function () { setTab('send'); });
   $('tabList').addEventListener('click', function () { setTab('list'); });
 
@@ -856,7 +954,7 @@ textarea.in{min-height:84px;resize:vertical}
   });
 
   function onSuccess(j) {
-    state.listLoaded = false;
+    state.listLoaded = false; calReset();
     $('okPath').textContent = j.drive_folder_path || '-';
     $('okName').textContent = j.nome_ficheiro || '';
     $('okLink').href = safeUrl(j.drive_web_view_link);
@@ -913,6 +1011,196 @@ textarea.in{min-height:84px;resize:vertical}
     }).then(function () { btn.disabled = false; });
   }
   $('refresh').addEventListener('click', loadList);
+
+  /* ---------- calendário ---------- */
+  var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var CATS = ['Combustível','Oficina e Peças','Limpeza e Lavagem','Portagens e Estacionamento','Material e Escritório','Alojamento e Refeições','Outros'];
+  var ILHAS = ['São Miguel','Madeira','Terceira','Por identificar'];
+  var cal = { ym: '', mode: 'day', cat: '', ilha: '', sel: '', cache: {}, loading: false, err: '', token: 0, init: false };
+
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined && txt !== null) e.textContent = txt; return e; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function curYm() { return todayAzores().slice(0, 7); }
+  function shiftYm(ym, d) {
+    var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + d;
+    y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+    return y + '-' + pad2(m + 1);
+  }
+  function daysIn(ym) { return new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate(); }
+  function dayNum(ds) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ds || ''); return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) : NaN; }
+  function fmtEuroCell(n) {
+    if (n >= 1000) return new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 }).format(Math.round(n)) + '\u00a0€';
+    return new Intl.NumberFormat('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + '\u00a0€';
+  }
+  function plural(n) { return n + (n === 1 ? ' fatura' : ' faturas'); }
+  // created_at (UTC) -> { date: 'YYYY-MM-DD', time: 'HH:MM' } na hora dos Açores
+  function azParts(iso) {
+    var d = new Date(iso); if (!iso || isNaN(d.getTime())) return null;
+    try {
+      var p = {};
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Atlantic/Azores', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      return { date: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute };
+    } catch (e) { return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16) }; }
+  }
+  function calReset() { cal.cache = {}; cal.sel = ''; }
+  function calItems() { return cal.cache[cal.ym] || []; }
+  function calFiltered(items) {
+    if (cal.mode !== 'cat') return items;
+    return items.filter(function (it) {
+      return (!cal.cat || it.categoria === cal.cat) && (!cal.ilha || it.ilha === cal.ilha);
+    });
+  }
+  function calOpen() {
+    if (!cal.init) { cal.init = true; cal.ym = curYm(); cal.sel = todayAzores().slice(0, 7) === cal.ym ? todayAzores() : ''; }
+    calLoad(false);
+  }
+  function calLoad(force) {
+    var pin = lsGet(LS.pin); if (!pin) return showGate();
+    var ym = cal.ym;
+    if (!force && cal.cache[ym]) { cal.err = ''; calRender(); return; }
+    var tk = ++cal.token; cal.loading = true; cal.err = ''; calRender();
+    fetch(API + '?month=' + encodeURIComponent(ym), { method: 'GET', headers: { 'x-app-pin': pin }, cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) { lsDel(LS.pin); showGate('O PIN deixou de ser válido. Introduz o PIN novamente.'); return null; }
+      return r.json();
+    }).then(function (j) {
+      if (j === null || tk !== cal.token) return;
+      if (!j || !j.ok || !Array.isArray(j.items)) throw new Error('bad');
+      cal.cache[ym] = j.items; cal.loading = false; cal.err = ''; calRender();
+    }).catch(function () {
+      if (tk !== cal.token) return;
+      cal.loading = false; cal.err = 'Não foi possível carregar o calendário. Verifica a ligação e toca em Atualizar.'; calRender();
+    });
+  }
+  function calGo(ym) { cal.ym = ym; cal.sel = ''; calLoad(false); }
+
+  function chipRow(box, values, cur, onPick) {
+    box.textContent = '';
+    values.forEach(function (v) {
+      var b = el('button', 'chip', v === '' ? 'Todas' : v); b.type = 'button';
+      b.setAttribute('aria-pressed', String(cur === v));
+      b.addEventListener('click', function () { onPick(v); });
+      box.appendChild(b);
+    });
+  }
+  function dayBuckets(items) {
+    var by = {};
+    items.forEach(function (it) {
+      var k = it.data_fatura; if (!k) return;
+      var b = by[k] || (by[k] = { n: 0, sum: 0, items: [] });
+      b.n++; b.sum += Number(it.valor) || 0; b.items.push(it);
+    });
+    return by;
+  }
+
+  function calRender() {
+    var ym = cal.ym, all = calItems(), items = calFiltered(all), cat = cal.mode === 'cat';
+    $('modeDay').setAttribute('aria-pressed', String(!cat)); $('modeCat').setAttribute('aria-pressed', String(cat));
+    $('calTitle').textContent = MESES[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+    $('calFilters').hidden = !cat;
+    if (cat) {
+      var cats = CATS.slice(); all.forEach(function (it) { if (it.categoria && cats.indexOf(it.categoria) < 0) cats.push(it.categoria); });
+      chipRow($('chipsCat'), [''].concat(cats), cal.cat, function (v) { cal.cat = v; calRender(); });
+      chipRow($('chipsIsl'), [''].concat(ILHAS), cal.ilha, function (v) { cal.ilha = v; calRender(); });
+    }
+    // resumo
+    var total = 0, wrong = 0;
+    items.forEach(function (it) {
+      total += Number(it.valor) || 0;
+      var a = azParts(it.created_at); if (a && a.date !== it.data_fatura) wrong++;
+    });
+    $('calCount').textContent = cal.loading && !cal.cache[ym] ? '...' : String(items.length);
+    $('calCountLbl').textContent = items.length === 1 ? 'fatura' : 'faturas';
+    $('calTotal').textContent = cal.loading && !cal.cache[ym] ? '...' : fmtEuro(Math.round(total * 100) / 100);
+    $('calTotalLbl').textContent = cat && (cal.cat || cal.ilha) ? 'total do filtro' : 'total do mês';
+    var w = $('calWarn'); w.textContent = ''; w.className = '';
+    if (wrong) { w.className = 'warnb'; w.textContent = wrong === 1 ? '1 registada noutro dia' : wrong + ' registadas noutro dia'; }
+    if (cal.err) show($('calErr'), cal.err); else hide($('calErr'));
+    // grelha
+    var by = dayBuckets(items), grid = $('calGrid'); grid.textContent = '';
+    var first = (new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1).getDay() + 6) % 7, n = daysIn(ym), today = todayAzores();
+    for (var i = 0; i < first; i++) { var bl = el('div', 'cd blank'); bl.setAttribute('aria-hidden', 'true'); grid.appendChild(bl); }
+    for (var d = 1; d <= n; d++) {
+      (function (d) {
+        var ds = ym + '-' + pad2(d), b = by[ds];
+        var c = el('button', 'cd' + (b ? ' has' : '') + (ds === today ? ' today' : '') + (ds === cal.sel ? ' sel' : '')); c.type = 'button';
+        c.appendChild(el('span', 'dn', String(d)));
+        if (b) { c.appendChild(el('span', 'c', plural(b.n))); c.appendChild(el('span', 'v', fmtEuroCell(b.sum))); }
+        c.setAttribute('aria-label', d + ' de ' + MESES[+ym.slice(5, 7) - 1] + (b ? ': ' + plural(b.n) + ', ' + fmtEuro(b.sum) : ': sem faturas') + (ds === today ? ', hoje' : ''));
+        c.setAttribute('aria-pressed', String(ds === cal.sel));
+        c.addEventListener('click', function () { cal.sel = cal.sel === ds ? '' : ds; calRender(); if (cal.sel) { var p = $('dayDet'); if (p.scrollIntoView) { try { p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} } } });
+        grid.appendChild(c);
+      })(d);
+    }
+    calDetail(by);
+    calBreakdown(all);
+  }
+
+  function regCheck(it) {
+    var a = azParts(it.created_at), box = el('div', 'regchk');
+    if (!a) { box.className = 'regchk late'; box.appendChild(el('b', '', 'Registo: data não disponível')); return box; }
+    var diff = dayNum(a.date) - dayNum(it.data_fatura);
+    var line = 'Registada a ' + fmtDate(a.date) + ' às ' + a.time + ' (hora dos Açores) · Data da fatura ' + fmtDate(it.data_fatura);
+    if (diff === 0) { box.className = 'regchk same'; box.appendChild(el('b', '', 'Registada no próprio dia')); }
+    else if (diff > 0) { box.className = 'regchk late'; box.appendChild(el('b', '', 'Registada ' + diff + (diff === 1 ? ' dia depois' : ' dias depois') + ' da data da fatura')); }
+    else { box.className = 'regchk fut'; box.appendChild(el('b', '', 'Atenção: data da fatura ' + (-diff) + (diff === -1 ? ' dia posterior' : ' dias posterior') + ' ao registo')); }
+    box.appendChild(document.createTextNode(line));
+    return box;
+  }
+  function calDetail(by) {
+    var box = $('dayDet'); box.textContent = '';
+    if (!cal.sel || cal.sel.slice(0, 7) !== cal.ym) { box.hidden = true; return; }
+    box.hidden = false;
+    var b = by[cal.sel], wrap = el('div', 'daydet');
+    wrap.appendChild(el('h3', '', fmtDate(cal.sel)));
+    if (!b) { wrap.appendChild(el('div', 'dsub', 'Sem faturas neste dia' + (cal.mode === 'cat' && (cal.cat || cal.ilha) ? ' (com o filtro atual)' : '') + '.')); box.appendChild(wrap); return; }
+    wrap.appendChild(el('div', 'dsub', plural(b.n) + ' · ' + fmtEuro(Math.round(b.sum * 100) / 100) + (cal.mode === 'cat' && (cal.cat || cal.ilha) ? ' (filtro ativo)' : '')));
+    b.items.slice().sort(function (x, y) { return String(y.created_at).localeCompare(String(x.created_at)); }).forEach(function (it) {
+      var d = el('div', 'inv'), l1 = el('div', 'l1');
+      l1.appendChild(el('span', 'forn', it.fornecedor || 'Sem fornecedor')); l1.appendChild(el('span', 'amt', fmtEuro(it.valor)));
+      d.appendChild(l1);
+      var m = el('div', 'meta'); m.appendChild(el('span', 'isb ' + (ISL_CLASS[it.ilha] || 'pi'), it.ilha || 'Por identificar'));
+      m.appendChild(document.createTextNode((it.categoria || 'Sem categoria') + ' · ' + (it.colaborador || '-')));
+      d.appendChild(m);
+      if (it.notas) d.appendChild(el('div', 'notas', 'Notas: ' + it.notas));
+      if (it.drive_web_view_link) { var a = el('a', '', 'Abrir no Google Drive'); a.href = safeUrl(it.drive_web_view_link); a.target = '_blank'; a.rel = 'noopener'; d.appendChild(a); }
+      d.appendChild(regCheck(it));
+      wrap.appendChild(d);
+    });
+    box.appendChild(wrap);
+  }
+  function calBreakdown(all) {
+    var box = $('calBrk'); box.textContent = '';
+    if (cal.mode !== 'cat') { box.hidden = true; return; }
+    box.hidden = false;
+    var base = all.filter(function (it) { return !cal.ilha || it.ilha === cal.ilha; });
+    var by = {}, tot = 0;
+    base.forEach(function (it) {
+      var k = it.categoria || 'Sem categoria', v = Number(it.valor) || 0;
+      var r = by[k] || (by[k] = { n: 0, sum: 0 }); r.n++; r.sum += v; tot += v;
+    });
+    box.appendChild(el('h3', '', 'Por categoria' + (cal.ilha ? ' · ' + cal.ilha : '')));
+    var keys = Object.keys(by).sort(function (a, b) { return by[b].sum - by[a].sum; });
+    if (!keys.length) { box.appendChild(el('div', 'empty', 'Sem faturas neste mês' + (cal.ilha ? ' para esta ilha' : '') + '.')); return; }
+    var max = by[keys[0]].sum || 1;
+    keys.forEach(function (k) {
+      var r = by[k], row = el('button', 'brow' + (cal.cat && cal.cat !== k ? ' dim' : '')); row.type = 'button';
+      row.setAttribute('aria-pressed', String(cal.cat === k));
+      var t = el('div', 'top2'), l = el('b', '', k), rt = el('span', '', fmtEuro(Math.round(r.sum * 100) / 100));
+      var cnt = el('em', '', plural(r.n) + (tot > 0 ? ' · ' + Math.round(r.sum / tot * 100) + '%' : ''));
+      rt.appendChild(cnt); t.appendChild(l); t.appendChild(rt);
+      var trk = el('div', 'trk'), bar = el('i'); bar.style.width = Math.max(2, Math.round(r.sum / max * 100)) + '%'; trk.appendChild(bar);
+      row.appendChild(t); row.appendChild(trk);
+      row.addEventListener('click', function () { cal.cat = cal.cat === k ? '' : k; calRender(); });
+      box.appendChild(row);
+    });
+  }
+  $('modeDay').addEventListener('click', function () { cal.mode = 'day'; calRender(); });
+  $('modeCat').addEventListener('click', function () { cal.mode = 'cat'; calRender(); });
+  $('calPrev').addEventListener('click', function () { calGo(shiftYm(cal.ym, -1)); });
+  $('calNext').addEventListener('click', function () { calGo(shiftYm(cal.ym, 1)); });
+  $('calToday').addEventListener('click', function () { var t = todayAzores(); cal.ym = t.slice(0, 7); cal.sel = t; calLoad(false); });
+  $('calRefresh').addEventListener('click', function () { calLoad(true); });
 
   /* ---------- offline ---------- */
   function netUi() { $('offline').hidden = navigator.onLine !== false; }

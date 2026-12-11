@@ -7,4 +7,8 @@ v2: recorte automático do papel (editável) e verificação de legibilidade (ni
 tudo no telemóvel. PDF seguem sem recorte.
 
 v3: fornecedor, valor (> 0), categoria e notas passam a ser obrigatórios (na app e no backend), além de ficheiro, ilha, colaborador e data.
-Service worker: cache `w2a-faturas-v3`.
+
+v4: novo separador Calendário (Seg-Dom): modo «Faturas / dia» (nº de faturas e total por dia, totais do mês) e modo «Valor / categoria»
+(filtros por categoria e ilha e resumo por categoria). Tocar num dia mostra as faturas, com a data de registo (hora dos Açores) comparada com a data da fatura.
+Backend: `GET /upload-fatura?month=YYYY-MM` devolve as faturas do mês (até 500); sem `month` mantém as últimas 15.
+Service worker: cache `w2a-faturas-v4`.

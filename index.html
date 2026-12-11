@@ -223,6 +223,20 @@ textarea.in{min-height:84px;resize:vertical}
 .brow[aria-pressed="true"] .trk i{background:var(--blue)}
 .brow[aria-pressed="true"] .top2 b{color:var(--blue)}
 .brow.dim{opacity:.45}
+/* Avisos de valor suspeito e QR fiscal AT (nunca bloqueiam) */
+.qrpill{margin-top:12px;border-radius:12px;padding:10px 12px;background:#e8f1fb;border:1px solid #9cc0e6;color:#0b3d5c;font-size:14px}
+.qrpill b{display:block;font-size:14px}
+.qrpill small{display:block;color:var(--muted);margin-top:2px;word-break:break-word}
+.qrpill .btn{margin-top:10px;min-height:46px;font-size:15px;background:var(--blue)}
+.warnbox{margin-bottom:12px;border-radius:var(--radius);padding:12px 14px;background:#fff4d6;border:2px solid #f0c24b;color:#6b4e00}
+.warnbox h3{margin:0 0 6px;font-size:15px;color:#6b4e00}
+.warnbox ul{margin:0 0 10px;padding-left:18px}
+.warnbox li{margin:0 0 8px;font-size:14px;line-height:1.35}
+.warnbox li .btn{margin-top:8px;min-height:44px;font-size:15px;background:#8a5a00}
+.warnbox label.cf{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;cursor:pointer}
+.warnbox label.cf input{flex:none;width:24px;height:24px;margin:0;accent-color:#8a5a00}
+.warnbox .ask{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #d98a00;font-weight:700;font-size:14px;color:#7a3e00}
+.in.warnf{border-color:#e0a100;background:#fffaf0}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}.bar i{transition:none}}
 </style>
 </head>
@@ -318,6 +332,10 @@ textarea.in{min-height:84px;resize:vertical}
             <button type="button" class="btn" id="btnRetake" hidden>Tirar nova foto</button>
           </div>
         </div>
+        <div class="qrpill" id="qrPill" role="status" hidden>
+          <b id="qrTitle"></b><small id="qrDetail"></small>
+          <button type="button" class="btn" id="btnQrFill" hidden>Preencher data e valor do QR</button>
+        </div>
         <div class="err" id="fileErr" role="alert" hidden></div>
         <div class="hint">Máximo 15 MB. As fotos são recortadas ao papel e verificadas automaticamente no telemóvel; os PDF seguem tal como estão.</div>
       </div>
@@ -372,6 +390,12 @@ textarea.in{min-height:84px;resize:vertical}
       </div>
 
       <div class="err" id="formErr" role="alert" hidden style="margin-bottom:12px"></div>
+      <div class="warnbox" id="warnBox" role="alert" hidden>
+        <h3>Confirma antes de gravar</h3>
+        <div class="ask" id="warnAsk" hidden>Marca a caixa abaixo para confirmares os avisos e volta a tocar em Enviar fatura.</div>
+        <ul id="warnList"></ul>
+        <label class="cf" for="warnOk"><input type="checkbox" id="warnOk"><span>Confirmo que revi o(s) aviso(s) e quero gravar mesmo assim.</span></label>
+      </div>
       <button class="btn" id="submit" type="submit">Enviar fatura</button>
       <div class="bar" id="bar" hidden><i id="barFill"></i></div>
     </form>
@@ -431,7 +455,7 @@ textarea.in{min-height:84px;resize:vertical}
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-  var state = { file: null, ilha: '', busy: false, previewUrl: null, listLoaded: false, user: null };
+  var state = { file: null, ilha: '', busy: false, previewUrl: null, listLoaded: false, user: null, qr: null };
 
   /* ---------- utilitários ---------- */
   function todayAzores() {
@@ -760,6 +784,7 @@ textarea.in{min-height:84px;resize:vertical}
     if (cs.cropUrl) { URL.revokeObjectURL(cs.cropUrl); cs.cropUrl = null; }
     hide($('cropBox')); hide($('editor')); hide($('qCard')); hide($('btnAdjust')); hide($('cropBusy')); hide($('cropImg'));
     $('cropImg').removeAttribute('src'); $('cropNote').textContent = '';
+    state.qr = null; renderQr(); renderWarnings();
   }
 
   function toFileFromRect(rect) {
@@ -823,6 +848,10 @@ textarea.in{min-height:84px;resize:vertical}
     decodeImage(f).then(function (dec) {
       if (my !== cs.token) return;
       cs.src = dec.src; cs.W = dec.w; cs.H = dec.h;
+      detectQr(dec.src, dec.w, dec.h).then(function (q) {
+        if (my !== cs.token || !q) return;
+        state.qr = q; renderQr(); renderWarnings();
+      });
       var det = detectPaper(cs.src, cs.W, cs.H);
       cs.auto = det;
       return applyRect(det.rect, 'auto');
@@ -912,6 +941,135 @@ textarea.in{min-height:84px;resize:vertical}
     if (b) setIlha(b.getAttribute('data-v'));
   });
 
+  /* ---------- QR fiscal AT (leitura no telemóvel, sem custos) ---------- */
+  function fmtE(n) {
+    var neg = n < 0, a = Math.abs(n).toFixed(2).split('.'), i = a[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (neg ? '-' : '') + i + ',' + a[1] + ' €';
+  }
+  function parseAtQr(raw) {
+    if (typeof raw !== 'string' || raw.indexOf('*') < 0) return null;
+    var f = {}, parts = raw.trim().split('*'), i;
+    for (i = 0; i < parts.length; i++) {
+      var k = parts[i].indexOf(':'); if (k < 1) continue;
+      var key = parts[i].slice(0, k).trim().toUpperCase();
+      if (!(key in f)) f[key] = parts[i].slice(k + 1).trim();
+    }
+    if (!f.A || !f.O || !/^\d{9}$/.test(f.A) || !/^\d+([.,]\d+)?$/.test(f.O)) return null;
+    var total = Math.round(parseFloat(f.O.replace(',', '.')) * 100) / 100;
+    if (!isFinite(total)) return null;
+    var data = '', m = /^(\d{4})(\d{2})(\d{2})$/.exec(f.F || '');
+    if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) data = m[1] + '-' + m[2] + '-' + m[3];
+    var iva = null;
+    if (f.N && /^\d+([.,]\d+)?$/.test(f.N)) iva = Math.round(parseFloat(f.N.replace(',', '.')) * 100) / 100;
+    return { nif: f.A, data: data, doc: f.G || '', iva: iva, total: total };
+  }
+  function detectQr(src, W, H) {
+    // BarcodeDetector nativo; sem suporte (ou qualquer erro) => segue sem QR, sem mensagens de erro.
+    try {
+      if (!('BarcodeDetector' in window)) return Promise.resolve(null);
+      var det = new window.BarcodeDetector({ formats: ['qr_code'] });
+      var one = function (img) {
+        return Promise.resolve().then(function () { return det.detect(img); }).then(function (rs) {
+          for (var i = 0; i < (rs || []).length; i++) { var q = parseAtQr(rs[i] && rs[i].rawValue); if (q) return q; }
+          return null;
+        }).catch(function () { return null; });
+      };
+      return one(src).then(function (q) {
+        if (q || Math.max(W, H) <= 1600) return q;
+        try {
+          var sc = 1600 / Math.max(W, H), cv = document.createElement('canvas');
+          cv.width = Math.round(W * sc); cv.height = Math.round(H * sc);
+          cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
+          return one(cv);
+        } catch (e) { return null; }
+      }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function qrDiff(a, b) { return Math.abs(Math.round(a * 100) - Math.round(b * 100)) > 2; } // tolerância ±0,02 €
+  function fmtLim(n) { return fmtE(n).replace(',00 €', ' €'); }
+  function qrValorDiffers() {
+    if (!state.qr) return false;
+    var pv = parseValor($('valor').value);
+    if (pv.empty || pv.error) return true;
+    return qrDiff(Number(pv.value), state.qr.total);
+  }
+  function renderQr() {
+    var q = state.qr, pill = $('qrPill');
+    if (!q) { pill.hidden = true; return; }
+    $('qrTitle').textContent = 'QR fiscal AT detetado · Total ' + fmtE(q.total) + (q.data ? ' · Data ' + q.data : '');
+    $('qrDetail').textContent = 'NIF emitente ' + q.nif + (q.doc ? ' · Documento ' + q.doc : '') + (q.iva !== null ? ' · IVA ' + fmtE(q.iva) : '');
+    $('btnQrFill').hidden = !((q.data && $('data').value !== q.data) || qrValorDiffers());
+    pill.hidden = false;
+  }
+  function setValorFromQr() {
+    if (!state.qr) return;
+    $('valor').value = state.qr.total.toFixed(2).replace('.', ',');
+    $('valor').classList.remove('bad'); renderQr(); renderWarnings();
+  }
+  $('btnQrFill').addEventListener('click', function () {
+    if (!state.qr) return;
+    if (state.qr.data) { $('data').value = state.qr.data; $('data').classList.remove('bad'); }
+    setValorFromQr();
+  });
+
+  /* ---------- avisos de valor/data suspeitos (nunca bloqueiam o envio) ---------- */
+  var CEIL = { 'Alojamento e Refeições': 300, 'Combustível': 500, 'Limpeza e Lavagem': 150, 'Portagens e Estacionamento': 150,
+               'Material e Escritório': 500, 'Oficina e Peças': 5000, 'Outros': 2500 };
+  var CEIL_GLOBAL = 10000, MIN_LOW = 0.5;
+  function limitDate13m(today) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(today); if (!m) return '';
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1 - 13, +m[3]));
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+  function computeWarnings() {
+    var w = [], pv = parseValor($('valor').value), cat = $('cat').value, data = $('data').value;
+    if (!pv.empty && !pv.error && Number(pv.value) > 0) {
+      var v = Number(pv.value);
+      if (v < MIN_LOW) w.push({ id: 'low', field: 'valor', text: 'Valor muito baixo (< 0,50 €) — confirma se não faltam dígitos.' });
+      var lim = CEIL[cat] || CEIL_GLOBAL;
+      if (v > lim) w.push({ id: 'high', field: 'valor', text: 'Valor muito alto' + (cat ? ' para "' + cat + '"' : '') + ' (> ' + fmtLim(lim) + ') — confirma se não há dígitos a mais.' });
+      else if (v > CEIL_GLOBAL) w.push({ id: 'high', field: 'valor', text: 'Valor muito alto (> ' + fmtLim(CEIL_GLOBAL) + ') — confirma se não há dígitos a mais.' });
+      if (state.qr && qrDiff(v, state.qr.total)) {
+        w.push({ id: 'qr', field: 'valor', qr: true, text: 'O valor introduzido (' + fmtE(v) + ') diverge do total lido no QR fiscal AT (' + fmtE(state.qr.total) + ').' });
+      }
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+      var today = todayAzores();
+      if (data > today) w.push({ id: 'datef', field: 'data', text: 'Data da fatura no futuro — confirma se está correta.' });
+      else if (data < limitDate13m(today)) w.push({ id: 'dateo', field: 'data', text: 'Data da fatura com mais de 13 meses — confirma se está correta.' });
+    }
+    return w;
+  }
+  var warnSig = '';
+  function renderWarnings() {
+    var ws = computeWarnings(), box = $('warnBox'), ul = $('warnList');
+    var sig = ws.map(function (x) { return x.id + '|' + x.text; }).join('\n');
+    $('valor').classList.toggle('warnf', ws.some(function (x) { return x.field === 'valor'; }));
+    $('data').classList.toggle('warnf', ws.some(function (x) { return x.field === 'data'; }));
+    if (sig !== warnSig) { $('warnOk').checked = false; $('warnAsk').hidden = true; warnSig = sig; }
+    ul.innerHTML = '';
+    if (!ws.length) { box.hidden = true; $('warnOk').checked = false; $('warnAsk').hidden = true; return; }
+    ws.forEach(function (x) {
+      var li = document.createElement('li'); li.setAttribute('data-w', x.id);
+      li.appendChild(document.createTextNode(x.text));
+      if (x.qr && state.qr) {
+        li.appendChild(document.createElement('br'));
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = 'btnUseQr';
+        b.textContent = 'Usar valor do QR (' + fmtE(state.qr.total) + ')';
+        b.addEventListener('click', setValorFromQr);
+        li.appendChild(b);
+      }
+      ul.appendChild(li);
+    });
+    box.hidden = false;
+  }
+  $('warnOk').addEventListener('change', function () { if (this.checked) $('warnAsk').hidden = true; });
+  ['valor', 'data', 'cat'].forEach(function (id) {
+    ['input', 'change', 'blur'].forEach(function (ev) {
+      $(id).addEventListener(ev, function () { renderWarnings(); renderQr(); });
+    });
+  });
+
   /* ---------- envio ---------- */
   function setBusy(b) {
     state.busy = b;
@@ -945,6 +1103,14 @@ textarea.in{min-height:84px;resize:vertical}
     if (!notas) { $('notas').classList.add('bad'); $('notas').focus(); return formError('Preenche as notas (ex.: matrícula, serviço ou motivo).'); }
     var pin = lsGet(LS.pin);
     if (!pin) { return showGate('Introduz o PIN para continuar.'); }
+    // Avisos de valor/data: nunca bloqueiam, mas pedem confirmação consciente (uma caixa).
+    renderWarnings();
+    if (computeWarnings().length && !$('warnOk').checked) {
+      $('warnAsk').hidden = false;
+      $('warnBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try { $('warnOk').focus({ preventScroll: true }); } catch (err) {}
+      return;
+    }
     if (cs.q && cs.q.level !== 'ok' && !cs.confirm) {
       cs.confirm = true; $('submit').textContent = 'Enviar mesmo assim';
       return formError('A foto pode não estar percetível. Podes tirar nova foto ou tocar outra vez em "Enviar mesmo assim" para enviar esta.');
@@ -995,7 +1161,7 @@ textarea.in{min-height:84px;resize:vertical}
   $('again').addEventListener('click', function () {
     clearFile();
     $('forn').value = ''; $('valor').value = ''; $('notas').value = ''; $('cat').value = '';
-    $('data').value = todayAzores();
+    $('data').value = todayAzores(); renderWarnings();
     $('okCard').hidden = true; $('form').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
